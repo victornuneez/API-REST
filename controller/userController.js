@@ -3,6 +3,17 @@ import Tag from '../models/tagCollection.js';
 
 // Validamos los datos antes de consultar o modificar la base de datos.
 const validText = value => typeof value === 'string' && value.trim().length > 0;
+const validUrl = value => {
+    if (!validText(value) || value.length > 2048) return false;
+    try {
+        const parsed = new URL(value.trim());
+        return ['http:', 'https:'].includes(parsed.protocol) && !parsed.username && !parsed.password;
+    } catch {
+        return false;
+    }
+};
+const validFields = (title, url, description) => validText(title) && title.trim().length <= 120 && validUrl(url) && validText(description) && description.trim().length <= 1000;
+const validTag = value => validText(value) && value.trim().length <= 60;
 const validId = id => typeof id === 'string' && /^[a-fA-F0-9]{24}$/.test(id);
 
 const handleWriteError = (error, res) => {
@@ -23,8 +34,8 @@ const createLinks = async (req, res) => {
         const { title, url, description, tag } = req.body ?? {};
         
         // Validamos si completaron los campos de titulo y enlace
-        if(![title, url, description, tag].every(validText)) {
-            return res.status(400).json({ message : "Titulo, enlace o etiqueta no encontradas"});
+        if(!validFields(title, url, description) || !validTag(tag)) {
+            return res.status(400).json({ message : "Titulo (maximo 120), URL HTTP/HTTPS, descripcion (maximo 1000) y etiqueta (maximo 60) requeridos"});
         }
         
         // Verificamos si el titulo y enlace no es igual a alguno que ya tenemos en la DB.
@@ -59,8 +70,8 @@ const createTag = async(req, res) => {
     const { name } = req.body ?? {};
     
     try {
-        if(!validText(name)) {
-            return res.status(400).json({ message: "Etiqueta no encontrada"});
+        if(!validTag(name)) {
+            return res.status(400).json({ message: "Etiqueta requerida (maximo 60 caracteres)"});
         }
         
         const newName = new Tag({ name : name.trim().toLowerCase() });
@@ -79,8 +90,8 @@ const updateLink = async(req, res) => {
     const { title, url, description } = req.body ?? {};
 
     try {
-        if(![title, url, description].every(validText)) {
-            return res.status(400).json({ message : "Datos requeridos no encontrados" });
+        if(!validFields(title, url, description)) {
+            return res.status(400).json({ message : "Titulo (maximo 120), URL HTTP/HTTPS y descripcion (maximo 1000) requeridos" });
         };
     
         const updateItem = await Link.findByIdAndUpdate(id, { title, url, description }, { returnDocument: 'after', runValidators: true }); // Para que devuelva el documento actualizado.
