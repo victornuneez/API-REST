@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: linkvault-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 24
+      - key: NODE_ENV
+        value: production
+      - key: DEMO_MODE
+        value: "true"
+      - key: ALLOWED_ORIGINS
+        value: https://victornuneez.github.io
+      - key: DB_URI
+        sync: false
