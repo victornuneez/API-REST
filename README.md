@@ -1,168 +1,208 @@
 # API-REST | Organizador de enlaces
 
-Servidor RESTful construido con **Node.js**, **Express** y **MongoDB/Mongoose**. Es la base compartida que consumen tanto la versión Vanilla JS como la versión React de la aplicación.
+Backend desarrollado con Node.js, Express y MongoDB para gestionar recursos de aprendizaje. Expone una API REST compartida por dos interfaces independientes: [Frontend-React](https://github.com/victornuneez/Frontend-React) y [Frontend-VanillaJS](https://github.com/victornuneez/Frontend-VanillaJS).
 
----
+Proyecto académico orientado a practicar el diseño de endpoints, la separación de responsabilidades, la persistencia de datos y la integración entre frontend y backend.
 
-## Descripción
+## Funcionalidades
 
-El backend expone una API para gestionar enlaces y etiquetas. Permite crear, leer, actualizar y eliminar recursos, así como agregar comentarios y votos a cada enlace.
+- Crear, consultar, editar y eliminar enlaces.
+- Crear etiquetas y filtrar los recursos por categoría.
+- Crear automáticamente una etiqueta si no existe al registrar un enlace.
+- Agregar comentarios de hasta 100 caracteres e incrementar votos.
+- Validar datos e identificadores y responder con códigos HTTP según el resultado.
 
----
+## Arquitectura
+
+```mermaid
+flowchart TD
+    R[Frontend React] -->|HTTP y JSON| E[Express]
+    J[Frontend VanillaJS] -->|HTTP y JSON| E
+    E --> A[Rutas /app: lectura]
+    E --> B[Rutas /api: escritura]
+    A --> C[Controladores]
+    B --> C
+    C --> M[Modelos Mongoose]
+    M --> D[(MongoDB)]
+```
+
+La API no renderiza vistas. Recibe peticiones HTTP, ejecuta las operaciones mediante sus controladores y modelos, y devuelve respuestas JSON.
 
 ## Tecnologías
 
-| Herramienta | Versión | Uso |
-|---|---|---|
-| Node.js | >= 20.19.0 | Entorno de ejecución |
-| Express | 5.2.1 | Framework HTTP |
-| Mongoose | 9.5.0 | ODM para MongoDB |
-| Driver MongoDB | 7.2.0 | Cliente de conexión a MongoDB |
-| MongoDB | Instancia accesible | Base de datos |
-| dotenv | 17.4.2 | Variables de entorno |
-| cors | 2.8.6 | Política de acceso entre dominios |
-| nodemon | 3.1.14 | Recarga automática en desarrollo |
-
----
+| Tecnología | Responsabilidad |
+| --- | --- |
+| Node.js | Entorno de ejecución |
+| Express 5 | Servidor HTTP, middleware y rutas |
+| Mongoose 9 | Esquemas, validación y acceso a MongoDB |
+| MongoDB | Persistencia de enlaces y etiquetas |
+| dotenv | Carga de variables de entorno |
+| CORS | Permite peticiones desde las interfaces web |
+| Nodemon | Reinicio automático durante el desarrollo |
 
 ## Estructura del proyecto
 
-```
-backend/
-├── config.js              # Conexión a MongoDB
-├── server.js              # Punto de entrada, middlewares y rutas
+```text
+API-REST/
+├── server.js
+├── config.js
 ├── routes/
-│   ├── appRoutes.js       # Rutas de lectura (GET)
-│   └── userRoutes.js      # Rutas de escritura (POST, PUT, PATCH, DELETE)
+│   ├── appRoutes.js
+│   └── userRoutes.js
 ├── controller/
-│   ├── appController.js   # Lógica de lectura
-│   └── userController.js  # Lógica de escritura
+│   ├── appController.js
+│   └── userController.js
 ├── models/
-│   ├── linkCollection.js  # Schema de enlaces
-│   └── tagCollection.js   # Schema de etiquetas
+│   ├── linkCollection.js
+│   └── tagCollection.js
+├── .gitignore
 ├── package.json
-└── .env                   # Variables de entorno (no subir al repo)
+├── package-lock.json
+└── README.md
 ```
 
----
+| Archivo | Responsabilidad |
+| --- | --- |
+| server.js | Configura Express, CORS y middlewares, espera la conexión y registra las rutas. |
+| config.js | Establece la conexión con MongoDB. |
+| appRoutes.js | Define las rutas de lectura. |
+| userRoutes.js | Define las rutas de escritura. |
+| appController.js | Consulta etiquetas, enlaces y detalles. |
+| userController.js | Gestiona altas, cambios, votos, comentarios y eliminaciones. |
+| models/ | Define la estructura y validaciones de los documentos. |
 
-## Instalación y configuración
+## Modelos de datos
 
-### 1. Clonar el repositorio
+```mermaid
+erDiagram
+    TAG ||--o{ LINK : categoriza
+    TAG {
+        ObjectId _id PK
+        String name UK
+        Date createdAt
+        Date updatedAt
+    }
+    LINK {
+        ObjectId _id PK
+        String title
+        String url UK
+        String description
+        Number vote
+        String_array comments
+        ObjectId tag FK
+        Date createdAt
+        Date updatedAt
+    }
+```
+
+Cada enlace referencia una etiqueta mediante su ObjectId. Las consultas de enlaces utilizan populate para incluir el nombre de la etiqueta. El campo url es único, vote comienza en cero y comments almacena una lista de cadenas.
+
+## Instalación y ejecución local
+
+Requisitos: Git, npm, Node.js 24 recomendado y una instancia accesible de MongoDB.
 
 ```bash
 git clone https://github.com/victornuneez/API-REST.git
 cd API-REST
+npm ci
 ```
 
-### 2. Instalar dependencias
-
-```bash
-npm install
-```
-
-### 3. Configurar variables de entorno
-
-Crear un archivo `.env` en la raíz del proyecto con el siguiente contenido:
+Crear un archivo .env en la raíz:
 
 ```env
 PORT=3000
 DB_URI=mongodb://127.0.0.1:27017/linkvault
 ```
 
-> Si usás MongoDB Atlas, reemplazá `DB_URI` con tu connection string completo:
-> `mongodb+srv://<usuario>:<contraseña>@cluster.mongodb.net/<dbname>`
+Si se utiliza MongoDB Atlas, sustituir DB_URI por la cadena de conexión de la instancia. No publicar credenciales ni el archivo .env.
 
-### 4. Iniciar el servidor
-
-Antes de ejecutar la API, asegurarse de que MongoDB esté disponible en la dirección configurada.
+Con MongoDB disponible, iniciar el servidor:
 
 ```bash
-# Modo desarrollo (con nodemon)
 npm run dev
 ```
 
-El servidor quedará disponible en `http://localhost:3000` después de establecer la conexión con MongoDB.
+La API escucha en http://localhost:3000 por defecto. No cuenta con una página de inicio: utilizar una ruta de la API o iniciar alguno de los frontends.
 
----
+## Endpoints
 
-## Endpoints de la API
+Base URL: `http://localhost:3000`.
 
-### Base URL
+### Lectura
 
-```
-http://localhost:3000
-```
+| Método | Ruta | Resultado |
+| --- | --- | --- |
+| GET | /app/links | Lista de enlaces con su etiqueta |
+| GET | /app/links?id=<tagId> | Enlaces de una etiqueta |
+| GET | /app/details/:id | Detalle de un enlace |
+| GET | /app/tags | Lista de etiquetas |
 
----
+El filtro se puede omitir o utilizar el valor Todos para consultar todos los enlaces.
 
-### Rutas de lectura — `/app`
+### Escritura
 
-| Método | Endpoint | Descripción |
-|---|---|---|
-| GET | `/app/links` | Devuelve todos los enlaces |
-| GET | `/app/links?id=<tagId>` | Filtra enlaces por etiqueta |
-| GET | `/app/details/:id` | Devuelve el detalle de un enlace |
-| GET | `/app/tags` | Devuelve todas las etiquetas |
+| Método | Ruta | Cuerpo JSON | Respuesta exitosa |
+| --- | --- | --- | --- |
+| POST | /api/create | `{ title, url, description, tag }` | 201: `{ savedItem }` |
+| POST | /api/tag | `{ name }` | 200: etiqueta guardada |
+| PUT | /api/update/:id | `{ title, url, description }` | 200: enlace actualizado |
+| PATCH | /api/comment/:id | `{ text }` | 200: `{ comments }` |
+| PATCH | /api/vote/:id | No requiere cuerpo | 200: `{ vote }` |
+| DELETE | /api/delete/:id | No requiere cuerpo | 200: `{ message }` |
 
----
+### Reglas y respuestas de error
 
-### Rutas de escritura — `/api`
+- Los campos de texto requeridos deben contener caracteres distintos de espacios.
+- Las etiquetas se normalizan con trim y minúsculas.
+- Los identificadores deben tener el formato hexadecimal de 24 caracteres de ObjectId.
+- Los comentarios admiten hasta 100 caracteres.
+- Los votos se incrementan mediante el operador $inc de MongoDB.
+- El título, URL y descripción pueden editarse; el endpoint de actualización no cambia la etiqueta.
 
-| Método | Endpoint | Descripción | Body |
-|---|---|---|---|
-| POST | `/api/create` | Crea un nuevo enlace | `{ title, url, description, tag }` |
-| POST | `/api/tag` | Crea una etiqueta nueva | `{ name }` |
-| PUT | `/api/update/:id` | Actualiza un enlace | `{ title, url, description }` |
-| PATCH | `/api/comment/:id` | Agrega un comentario | `{ text }` |
-| PATCH | `/api/vote/:id` | Suma un voto al enlace | — |
-| DELETE | `/api/delete/:id` | Elimina un enlace | — |
+| Código HTTP | Significado |
+| --- | --- |
+| 400 | Datos o identificador inválidos; enlace duplicado detectado antes de guardarlo |
+| 404 | Enlace o etiqueta no encontrados |
+| 409 | Conflicto de unicidad detectado por MongoDB |
+| 500 | Error interno |
 
----
+## Ejemplo de uso
 
-## Modelos de datos
+Enviar POST a `/api/create` con Content-Type application/json:
 
-### Link
-
-```js
+```json
 {
-  title:       String  // requerido
-  url:         String  // requerido, único
-  description: String  // requerido
-  vote:        Number  // default: 0
-  comments:    [String]
-  tag:         ObjectId → Tag  // requerido
-  createdAt:   Date
-  updatedAt:   Date
+  "title": "MDN Web Docs",
+  "url": "https://developer.mozilla.org/",
+  "description": "Documentación de tecnologías web",
+  "tag": "JavaScript"
 }
 ```
 
-### Tag
+La API busca o crea la etiqueta javascript y guarda el enlace asociado. La respuesta devuelve el documento creado dentro de savedItem. Su campo _id permite consultar el detalle, editarlo, votarlo, comentarlo o eliminarlo.
 
-```js
-{
-  name:      String  // requerido, único
-  createdAt: Date
-  updatedAt: Date
-}
-```
+## Comprobaciones manuales
 
+Con Postman, Thunder Client o los frontends:
 
----
+1. Crear un enlace de prueba y comprobar la respuesta 201.
+2. Consultar etiquetas y filtrar por el identificador de la categoría.
+3. Consultar el detalle, editar el título, agregar un comentario y votar.
+4. Comprobar el rechazo de un identificador inválido y de un comentario de más de 100 caracteres.
+5. Eliminar el enlace de prueba y comprobar que su detalle devuelve 404.
 
-## Notas
+## Proyectos relacionados
 
-- El campo `tag` en la creación de un enlace acepta el **nombre** de la etiqueta como string. El backend busca si ya existe; si no, la crea automáticamente.
-- Las etiquetas se normalizan eliminando espacios al inicio y al final y convirtiéndolas a minúsculas.
-- Los identificadores inválidos y datos incorrectos devuelven HTTP 400. Los conflictos de unicidad detectados por la base de datos devuelven HTTP 409.
-- Los comentarios tienen un límite de **100 caracteres** por entrada.
-- Los votos solo se pueden **incrementar** (no decrementar).
+| Repositorio | Responsabilidad |
+| --- | --- |
+| [Frontend-React](https://github.com/victornuneez/Frontend-React) | Interfaz declarativa con componentes y estado de React |
+| [Frontend-VanillaJS](https://github.com/victornuneez/Frontend-VanillaJS) | Interfaz con manipulación directa del DOM y módulos ES |
 
----
+Ambos utilizan la misma API en el puerto 3000 y comparten los datos almacenados.
 
-## Alcance
+## Alcance y limitaciones
 
-Proyecto académico para practicar el desarrollo de APIs REST y la integración con aplicaciones frontend. No incorpora autenticación de usuarios y está pensado para ejecución local.
+Proyecto académico de ejecución local. No incorpora autenticación, autorización, paginación ni restricciones de votos por usuario. CORS está habilitado sin una lista restrictiva de orígenes. La URL de un enlace se valida como texto requerido, no como dirección HTTP/HTTPS. No incluye una suite automatizada de pruebas ni un despliegue de producción.
 
 ## Autor
 
