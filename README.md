@@ -202,7 +202,21 @@ Ambos utilizan la misma API en el puerto 3000 y comparten los datos almacenados.
 
 ## Alcance y limitaciones
 
-Proyecto académico de ejecución local. No incorpora autenticación, autorización, paginación ni restricciones de votos por usuario. CORS está habilitado sin una lista restrictiva de orígenes. La URL de un enlace se valida como texto requerido, no como dirección HTTP/HTTPS. No incluye una suite automatizada de pruebas ni un despliegue de producción.
+Proyecto académico de ejecución local. No incorpora autenticación, autorización, paginación ni restricciones de votos por usuario. En desarrollo CORS permite cualquier origen; en producción se limita a los orígenes configurados en ALLOWED_ORIGINS. CORS no es autenticación. Las URL deben utilizar HTTP o HTTPS, sin credenciales incrustadas. No incluye una suite automatizada de pruebas; la configuración de despliegue está orientada a una demostración pública.
+
+## Publicación de la API en Render
+
+El archivo `render.yaml` define un servicio web gratuito de Node.js 24. Render instala dependencias mediante `npm ci` y arranca el proceso con `npm start`. El endpoint `GET /health` devuelve 200 cuando Mongoose está conectado y 503 cuando no lo está.
+
+1. Crear una base de datos exclusiva de demostración en MongoDB Atlas, con un usuario que tenga permisos únicamente sobre esa base.
+2. Configurar la lista de acceso de red de Atlas para las IP de salida del servicio Render.
+3. En Render, crear un Blueprint desde este repositorio y configurar la variable privada `DB_URI` mediante el panel de Render. La URI debe indicar la base de datos de demostración.
+4. Verificar `/health`, `/app/tags` y `/app/links` usando la URL HTTPS asignada por Render.
+5. Configurar esa URL en Frontend-React y Frontend-VanillaJS. No publicar credenciales en los repositorios frontend.
+
+Variables adicionales: `NODE_ENV=production`, `ALLOWED_ORIGINS=https://victornuneez.github.io` y `DEMO_MODE=true`. Render asigna PORT automáticamente. El archivo .env.example contiene configuración local sin secretos.
+
+La demo permite operaciones de escritura públicas sobre datos compartidos y ficticios. Limita a 60 peticiones por minuto a las rutas /api por instancia (incluye intentos fallidos); no es autenticación ni protección completa contra abuso. Los datos pueden ser modificados por otros visitantes. No utilizar información privada y no conectar la demo a una base de datos real. Los campos tienen límites de longitud y se aceptan únicamente enlaces HTTP/HTTPS; no se verifica el contenido de las páginas enlazadas. El plan gratuito puede entrar en reposo. El despliegue y las pruebas de integración deben verificarse tras configurar Atlas.
 
 ## Autor
 
