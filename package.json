@@ -2,22 +2,22 @@
   "name": "app--server--backend-",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "server.js",
   "scripts": {
     "dev": "nodemon server.js"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/victornuneez/App--Server--Backend-.git"
+    "url": "git+https://github.com/victornuneez/API-REST.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "bugs": {
-    "url": "https://github.com/victornuneez/App--Server--Backend-/issues"
+    "url": "https://github.com/victornuneez/API-REST/issues"
   },
-  "homepage": "https://github.com/victornuneez/App--Server--Backend-#readme",
+  "homepage": "https://github.com/victornuneez/API-REST#readme",
   "dependencies": {
     "cors": "2.8.6",
     "dotenv": "17.4.2",
