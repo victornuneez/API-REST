@@ -1,4 +1,4 @@
-# Backend
+# API-REST | Organizador de enlaces
 
 Servidor RESTful construido con **Node.js**, **Express** y **MongoDB/Mongoose**. Es la base compartida que consumen tanto la versión Vanilla JS como la versión React de la aplicación.
 
@@ -14,10 +14,11 @@ El backend expone una API para gestionar enlaces y etiquetas. Permite crear, lee
 
 | Herramienta | Versión | Uso |
 |---|---|---|
-| Node.js | >= 18 | Entorno de ejecución |
+| Node.js | >= 20.19.0 | Entorno de ejecución |
 | Express | 5.2.1 | Framework HTTP |
 | Mongoose | 9.5.0 | ODM para MongoDB |
-| MongoDB | 7.2.0 | Base de datos |
+| Driver MongoDB | 7.2.0 | Cliente de conexión a MongoDB |
+| MongoDB | Instancia accesible | Base de datos |
 | dotenv | 17.4.2 | Variables de entorno |
 | cors | 2.8.6 | Política de acceso entre dominios |
 | nodemon | 3.1.14 | Recarga automática en desarrollo |
@@ -50,8 +51,8 @@ backend/
 ### 1. Clonar el repositorio
 
 ```bash
-git clone https://github.com/victornuneez/App--Server--Backend-.git
-cd App--Server--Backend-
+git clone https://github.com/victornuneez/API-REST.git
+cd API-REST
 ```
 
 ### 2. Instalar dependencias
@@ -66,7 +67,7 @@ Crear un archivo `.env` en la raíz del proyecto con el siguiente contenido:
 
 ```env
 PORT=3000
-DB_URI=mongodb://localhost:27017/linkvault
+DB_URI=mongodb://127.0.0.1:27017/linkvault
 ```
 
 > Si usás MongoDB Atlas, reemplazá `DB_URI` con tu connection string completo:
@@ -74,12 +75,14 @@ DB_URI=mongodb://localhost:27017/linkvault
 
 ### 4. Iniciar el servidor
 
+Antes de ejecutar la API, asegurarse de que MongoDB esté disponible en la dirección configurada.
+
 ```bash
 # Modo desarrollo (con nodemon)
 npm run dev
 ```
 
-El servidor quedará disponible en `http://localhost:3000`.
+El servidor quedará disponible en `http://localhost:3000` después de establecer la conexión con MongoDB.
 
 ---
 
@@ -150,10 +153,16 @@ http://localhost:3000
 ## Notas
 
 - El campo `tag` en la creación de un enlace acepta el **nombre** de la etiqueta como string. El backend busca si ya existe; si no, la crea automáticamente.
+- Las etiquetas se normalizan eliminando espacios al inicio y al final y convirtiéndolas a minúsculas.
+- Los identificadores inválidos y datos incorrectos devuelven HTTP 400. Los conflictos de unicidad detectados por la base de datos devuelven HTTP 409.
 - Los comentarios tienen un límite de **100 caracteres** por entrada.
 - Los votos solo se pueden **incrementar** (no decrementar).
 
 ---
+
+## Alcance
+
+Proyecto académico para practicar el desarrollo de APIs REST y la integración con aplicaciones frontend. No incorpora autenticación de usuarios y está pensado para ejecución local.
 
 ## Autor
 

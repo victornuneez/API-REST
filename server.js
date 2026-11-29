@@ -7,7 +7,8 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const app = express();
-connectDB();
+await connectDB();
+const PORT = process.env.PORT || 3000;
 
 // MIDDLEWARES permite al servidor entender y traducir los archivos json y los datos de un formulario.
 app.use(express.json());
@@ -18,6 +19,6 @@ app.use(cors());
 app.use('/api', userRoutes);
 app.use('/app', appRoutes);
 
-app.listen(process.env.PORT, () => {
-    console.log(`Server run on http://localhost:${process.env.PORT}`)
+app.listen(PORT, () => {
+    console.log(`Server run on http://localhost:${PORT}`)
 })

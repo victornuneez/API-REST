@@ -1,9 +1,12 @@
 import Link from '../models/linkCollection.js';
 import Tag from '../models/tagCollection.js';
 
+const validId = id => typeof id === 'string' && /^[a-fA-F0-9]{24}$/.test(id);
+
 // Funcion que obtiene un enlace especifico por medio del id.
 const getLinkDetailsById = async (req, res) => {
     const { id } = req.params; // params se usa cuando se quiere un recurso especifico.
+    if (!validId(id)) return res.status(400).json({ message: "Identificador invalido" });
     try {
         const link = await Link.findById(id).populate('tag','name');
         if(!link) {
@@ -23,7 +26,8 @@ const filterLinksByTag = async (req, res) => {
     let filter = {};
 
     try {
-        if(id && id !== "Todos") {
+        if(id !== undefined && id !== "Todos") {
+            if (!validId(id)) return res.status(400).json({ message: "Identificador de etiqueta invalido" });
             const tagDoc = await Tag.findById(id);
             if(!tagDoc) return res.status(404).json({ message: "Etiqueta no encontrada"});
             filter = {tag: id};
